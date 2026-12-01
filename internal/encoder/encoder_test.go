@@ -592,6 +592,7 @@ func probeStreams(t *testing.T, path string) []probeStream {
 
 // TestEncoder_InvalidInput tests error handling for invalid inputs
 func TestEncoder_InvalidInput(t *testing.T) {
+	tmpDir := t.TempDir()
 	tests := []struct {
 		name       string
 		inputPath  string
@@ -600,14 +601,14 @@ func TestEncoder_InvalidInput(t *testing.T) {
 	}{
 		{
 			name:       "non-existent input file",
-			inputPath:  "/nonexistent/file.flac",
-			outputPath: "/tmp/output.mp3",
+			inputPath:  filepath.Join(tmpDir, "nonexistent", "file.flac"),
+			outputPath: filepath.Join(tmpDir, "output.mp3"),
 			wantErr:    true,
 		},
 		{
 			name:       "empty input path",
 			inputPath:  "",
-			outputPath: "/tmp/output.mp3",
+			outputPath: filepath.Join(tmpDir, "output.mp3"),
 			wantErr:    true,
 		},
 		{
@@ -672,6 +673,10 @@ func TestEncoder_OutputExists(t *testing.T) {
 		t.Fatalf("Initial encoding failed: %v", err)
 	}
 
+	// Close enc1 before enc2 opens the same path; Windows rejects opening or
+	// overwriting a file while another handle remains open.
+	enc1.Close()
+
 	initialInfo, err := os.Stat(outputPath)
 	if err != nil {
 		t.Fatalf("Failed to stat initial output: %v", err)
@@ -695,6 +700,7 @@ func TestEncoder_OutputExists(t *testing.T) {
 	if err := enc2.Encode(nil); err != nil {
 		t.Fatalf("Second encoding failed: %v", err)
 	}
+	enc2.Close()
 
 	newInfo, err := os.Stat(outputPath)
 	if err != nil {
@@ -757,7 +763,7 @@ func TestEncoder_CloseSafety(t *testing.T) {
 			setupFunc: func() *Encoder {
 				// Use invalid input file to cause Initialize to fail
 				enc, err := New(Config{
-					InputPath:  "/nonexistent/invalid.flac",
+					InputPath:  filepath.Join(tmpDir, "nonexistent", "invalid.flac"),
 					OutputPath: filepath.Join(tmpDir, "test3.mp3"),
 					Stereo:     false,
 				})

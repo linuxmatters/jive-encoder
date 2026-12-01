@@ -272,6 +272,17 @@ func TestResolveOutputPath(t *testing.T) {
 			wantPath:   "",
 		},
 		{
+			name:       "trailing platform separator non-existent directory",
+			outputPath: filepath.Join("nonexistent", "dir") + string(filepath.Separator),
+			mode:       StandaloneMode,
+			num:        "1",
+			artist:     "test",
+			cliArtist:  "test",
+			ext:        ".mp3",
+			wantErr:    true,
+			wantPath:   "",
+		},
+		{
 			name:       "file in non-existent directory",
 			outputPath: "/nonexistent/deeply/nested/path/file.mp3",
 			mode:       StandaloneMode,
