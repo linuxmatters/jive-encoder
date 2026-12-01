@@ -221,11 +221,14 @@ func (e *Encoder) Encode(progressCb ProgressCallback) (err error) {
 	packet := ffmpeg.AVPacketAlloc()
 	defer ffmpeg.AVPacketFree(&packet)
 
-	// Any error return (including ErrCancelled) leaves a truncated output file.
-	// Remove it so a failed or cancelled run leaves nothing behind; a successful
-	// encode keeps the file. os.Remove is idempotent, so the CLI caller's own
-	// cleanup after Encode stays a safe no-op.
+	// Always close the output AVIO handle when Encode returns: on error
+	// (including ErrCancelled) Windows rejects removing an open file, and on
+	// success closing flushes and releases the file before callers stat or
+	// inspect it. Close checks Pb before closing, so the caller's deferred
+	// Close stays safe, and os.Remove is idempotent so the CLI caller's cleanup
+	// after Encode stays a safe no-op.
 	defer func() {
+		e.closeOutputIO()
 		if err != nil {
 			os.Remove(e.outputPath)
 		}
@@ -415,6 +418,17 @@ func (e *Encoder) Cancel() {
 	e.cancelled.Store(true)
 }
 
+// closeOutputIO closes the output AVIO file handle if open and clears Pb so
+// a subsequent Close does not close it a second time.
+func (e *Encoder) closeOutputIO() {
+	if e.output.format != nil && e.output.format.Oformat() != nil &&
+		e.output.format.Oformat().Flags()&ffmpeg.AVFmtNofile == 0 &&
+		e.output.format.Pb() != nil {
+		ffmpeg.AVIOClose(e.output.format.Pb())
+		e.output.format.SetPb(nil)
+	}
+}
+
 // Close releases all resources
 func (e *Encoder) Close() {
 	// Prevent double-close which could cause issues with already-freed FFmpeg resources
@@ -442,11 +456,9 @@ func (e *Encoder) Close() {
 		ffmpeg.AVCodecFreeContext(&e.input.codec)
 	}
 	if e.output.format != nil {
-		if e.output.format.Oformat().Flags()&ffmpeg.AVFmtNofile == 0 && e.output.format.Pb() != nil {
-			ffmpeg.AVIOClose(e.output.format.Pb())
-			e.output.format.SetPb(nil)
-		}
+		e.closeOutputIO()
 		ffmpeg.AVFormatFreeContext(e.output.format)
+		e.output.format = nil
 	}
 	if e.input.format != nil {
 		ffmpeg.AVFormatCloseInput(&e.input.format)

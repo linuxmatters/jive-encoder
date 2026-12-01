@@ -14,6 +14,7 @@ func TestStandaloneWorkflowValidate(t *testing.T) {
 		title    string
 		num      string
 		cover    string
+		absCover bool
 		wantErr  bool
 		errMatch string // Substring to match in error message
 	}{
@@ -26,11 +27,12 @@ func TestStandaloneWorkflowValidate(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:    "absolute cover path",
-			title:   "Episode: The Quest (Part 1)",
-			num:     "007",
-			cover:   "/absolute/path/to/cover.png",
-			wantErr: false,
+			name:     "absolute cover path",
+			title:    "Episode: The Quest (Part 1)",
+			num:      "007",
+			cover:    filepath.Join("absolute", "path", "to", "cover.png"),
+			absCover: true,
+			wantErr:  false,
 		},
 		{
 			name:    "all flags with minimal values",
@@ -119,7 +121,7 @@ func TestStandaloneWorkflowValidate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			cover := tt.cover
 			if !tt.wantErr {
-				cover = existingCoverArgument(t, tt.cover)
+				cover = existingCoverArgument(t, tt.cover, tt.absCover)
 			}
 
 			wf := &StandaloneWorkflow{opts: CLIOptions{
@@ -149,7 +151,7 @@ func TestStandaloneWorkflowValidate(t *testing.T) {
 	}
 }
 
-func existingCoverArgument(t *testing.T, path string) string {
+func existingCoverArgument(t *testing.T, relPath string, abs bool) string {
 	t.Helper()
 
 	root := t.TempDir()
@@ -159,14 +161,13 @@ func existingCoverArgument(t *testing.T, path string) string {
 	}
 	t.Chdir(workDir)
 
-	arg := path
-	if filepath.IsAbs(path) {
-		arg = filepath.Join(root, strings.TrimPrefix(path, string(filepath.Separator)))
-	}
-
-	target := arg
-	if !filepath.IsAbs(target) {
-		target = filepath.Join(workDir, target)
+	var arg, target string
+	if abs {
+		arg = filepath.Join(root, relPath)
+		target = arg
+	} else {
+		arg = relPath
+		target = filepath.Join(workDir, relPath)
 	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		t.Fatalf("create cover fixture dir: %v", err)

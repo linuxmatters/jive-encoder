@@ -124,9 +124,9 @@ func resolveOutputPath(mode WorkflowMode, num, artist, cliArtist, ext, outputPat
 		return outputPath, nil
 	}
 
-	// A trailing slash on a non-existent path means the user meant a directory,
-	// which must already exist; treat the absence as an error.
-	if strings.HasSuffix(outputPath, "/") {
+	// A trailing path separator on a non-existent path means the user meant a
+	// directory, which must already exist; treat the absence as an error.
+	if os.IsPathSeparator(outputPath[len(outputPath)-1]) {
 		return "", fmt.Errorf("output directory does not exist: %s", outputPath)
 	}
 
@@ -285,8 +285,10 @@ func encode(req EncodeRequest) (stats *encoder.FileStats, partial bool, err erro
 	outcome := runEncodeUI(enc, enc.ChannelMode(), enc.Bitrate())
 	if outcome.err != nil {
 		if outcome.partialFile {
-			// Discard the truncated output file so a cancelled or failed run leaves no
-			// partial file.
+			// Close the encoder before removing the output file so Windows
+			// releases any open handle. Close is idempotent, so the deferred
+			// Close remains a safe no-op.
+			enc.Close()
 			os.Remove(req.OutputPath)
 		}
 		return nil, false, outcome.err

@@ -65,17 +65,21 @@ func TestHugoWorkflowValidate(t *testing.T) {
 	})
 
 	t.Run("accepts existing markdown paths", func(t *testing.T) {
-		validPaths := []string{
-			"content/episodes/67.md",
-			"EPISODE.MD",
-			"episode.Md",
-			"content\\episodes\\67.md",
-			"/home/user/episodes/67.md",
+		validPaths := []struct {
+			name string
+			path string
+			abs  bool
+		}{
+			{name: "relative forward slashes", path: "content/episodes/67.md"},
+			{name: "uppercase extension", path: "EPISODE.MD"},
+			{name: "mixed-case extension", path: "episode.Md"},
+			{name: "relative backslashes", path: "content\\episodes\\67.md"},
+			{name: "absolute path", path: filepath.Join("episodes", "67.md"), abs: true},
 		}
 
-		for _, path := range validPaths {
-			t.Run(path, func(t *testing.T) {
-				episodeMD := existingMarkdownArgument(t, path)
+		for _, tc := range validPaths {
+			t.Run(tc.name, func(t *testing.T) {
+				episodeMD := existingMarkdownArgument(t, tc.path, tc.abs)
 				wf := &HugoWorkflow{opts: CLIOptions{
 					EpisodeMD: episodeMD,
 				}}
@@ -366,7 +370,7 @@ func captureStdio(t *testing.T, input string, fn func()) string {
 	return captured
 }
 
-func existingMarkdownArgument(t *testing.T, path string) string {
+func existingMarkdownArgument(t *testing.T, relPath string, abs bool) string {
 	t.Helper()
 
 	root := t.TempDir()
@@ -376,14 +380,13 @@ func existingMarkdownArgument(t *testing.T, path string) string {
 	}
 	t.Chdir(workDir)
 
-	arg := path
-	if filepath.IsAbs(path) {
-		arg = filepath.Join(root, strings.TrimPrefix(path, string(filepath.Separator)))
-	}
-
-	target := arg
-	if !filepath.IsAbs(target) {
-		target = filepath.Join(workDir, target)
+	var arg, target string
+	if abs {
+		arg = filepath.Join(root, relPath)
+		target = arg
+	} else {
+		arg = relPath
+		target = filepath.Join(workDir, relPath)
 	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		t.Fatalf("create markdown fixture dir: %v", err)

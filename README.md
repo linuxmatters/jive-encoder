@@ -57,7 +57,7 @@ First-party signed package repositories are published for Linux and macOS throug
 </p>
 <!-- tailor:social-packages:end -->
 
-The Linux packages and binaries need glibc 2.38 or later, for example Ubuntu 24.04, Debian 13, or Fedora 39.
+The Linux packages and binaries need glibc 2.39 or later, for example Ubuntu 24.04, Debian 13, or Fedora 40.
 
 <details>
 <summary><strong>Any platform (<code>bin</code>)</strong> - install and update the release binary directly</summary>
