@@ -1,9 +1,6 @@
 .direnv
 /jive-encoder
-testdata/*
-!testdata/0.md
-!testdata/LMP0.flac
-!testdata/linuxmatters-3000x3000.png
+testdata/
 *.mp3
 *.opus
 *.m4a

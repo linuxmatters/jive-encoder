@@ -17,12 +17,15 @@ nix develop  # Enter NixOS development shell (ffmpeg, lame, mediainfo, just, go)
 ## Build and Test Commands
 
 ```bash
-just build      # Build binary with version from git tags (CGO_ENABLED=1)
-just test       # Run full vet and all Go tests with console coverage
-just lint       # Read-only workflow, source, and vulnerability checks
-just lint correct # Tidy modules and format source, then check
-just test-encoder  # Integration test: encode testdata/LMP67.flac
-just clean      # Remove build artifacts and test outputs (*.mp3/*.m4a/*.opus)
+just build            # Build binary with version from git tags (CGO_ENABLED=1)
+just test             # Run full vet and all Go tests with console coverage
+just lint             # Read-only workflow, source, and vulnerability checks
+just lint correct     # Tidy modules and format source, then check
+just fetch-testdata   # Fetch and verify large test fixtures from Cloudflare R2
+just integrationtest  # Full end-to-end tests across Hugo, Standalone, MP3/AAC/Opus
+just test-encoder     # Integration test: encode testdata/LMP67.flac (MP3/AAC/Opus)
+just record           # Record ntrecord demo animation (pages/demo.webp, pages/demo-still.png)
+just clean            # Remove build artifacts and test outputs (*.mp3/*.m4a/*.opus)
 ```
 
 Use `just build`, `just test`, and `just lint` for quality work.
