@@ -18,23 +18,18 @@
 </p>
 <!-- tailor:social-community:end -->
 
-Jive Encoder (formerly Jivedrop) takes your mixed podcast audio (WAV or FLAC) and outputs RSS-ready podcast files with optimised encoding, embedded artwork, and complete metadata. Choose MP3 for universal compatibility, AAC for Apple-recommended quality, or Opus for modern Android and web delivery.
+> Formerly known as Jivedrop.
+
+Drop your mixed podcast audio (WAV or FLAC) into Jive Encoder and get RSS-ready MP3, AAC, or Opus files with format-native tags and scaled cover art in one command.
+
+Encoding podcast audio with raw FFmpeg means juggling bitrates, mono downmixes, lowpass filters, container tags, and cover art scaling across every format. Jive Encoder bundles static FFmpeg libraries into a single self-contained binary, reads Hugo episode frontmatter natively, and calculates exact duration and byte counts for your RSS enclosure.
 
 ## Features
 
-- **Multi-format output** via `--format mp3|aac|opus` (default: `mp3`):
-  - **MP3**: CBR 112 kbps mono / 192 kbps stereo, 44.1 kHz, LAME quality 3, 20.5 kHz lowpass
-  - **AAC**: CBR 64 kbps mono / 128 kbps stereo, 44.1 kHz, `.m4a` (Apple-recommended)
-  - **Opus**: VBR ~32 kbps mono / ~48 kbps stereo, 48 kHz, `.opus` (Android and web)
-- **Format-native metadata** with the correct tags for each container:
-  - MP3: ID3v2.4 tags with embedded cover art
-  - AAC: iTunes MP4 atoms with embedded cover art
-  - Opus: Vorbis comments (text tags; no embedded cover)
-  - Episode title, number, album, artist, date, comment, and podcast enclosure stats for duration and bytes
-- **Dual-mode workflow**:
-  - **Hugo mode**: read metadata from episode markdown and update frontmatter values
-  - **Standalone mode**: specify metadata via command-line flags
-- **Single binary** for Linux (`amd64`, `aarch64`) and macOS (`x86_64`, Apple Silicon)
+- **Multi-format output**: encode to MP3 (112/192 kbps CBR), AAC (64/128 kbps CBR `.m4a`), or Opus (~32/~48 kbps VBR `.opus`) with `--format`.
+- **Format-native metadata and artwork**: writes ID3v2.4 tags (MP3), iTunes MP4 atoms (AAC), and Vorbis comments (Opus), and scales square cover art to Apple Podcasts dimensions (`1400-3000px`).
+- **Dual-mode workflow**: read metadata from Hugo episode Markdown and update `podcast_duration` and `podcast_bytes` in place, or pass explicit CLI flags in standalone mode.
+- **Self-contained binary**: embeds static FFmpeg libraries with zero runtime dependencies for Linux (`amd64`, `arm64`), macOS (`x86_64`, Apple Silicon), and Windows (`amd64`).
 
 <!-- tailor:social-stats:start -->
 <p align="center">
@@ -44,7 +39,7 @@ Jive Encoder (formerly Jivedrop) takes your mixed podcast audio (WAV or FLAC) an
 
 ## Install
 
-First-party signed package repositories are published for Linux and macOS through [wimpys.world](https://wimpys.world/). Choose your platform below for setup instructions and automatic updates.
+First-party signed package repositories are published for Linux and macOS through [wimpys.world](https://wimpys.world/). Standalone binaries for Linux, macOS, and Windows (`amd64`) are published on [GitHub Releases](https://github.com/linuxmatters/jive-encoder/releases).
 
 <!-- tailor:social-packages:start -->
 <p align="center">
@@ -78,25 +73,16 @@ bin install github.com/linuxmatters/jive-encoder
 
 ## Quick start
 
-### Hugo Mode (Integrated Workflow)
+### Hugo mode
 
-For podcasts using the Hugo static site generator and a theme like [Castanet](https://github.com/mattstratton/castanet), Jive Encoder reads metadata from episode markdown:
-
-- Reads episode title and number from frontmatter
-- Locates cover art from the `episode_image` field
-- Applies Linux Matters defaults (artist, album, comment)
-- Outputs frontmatter-ready values for `podcast_duration` and `podcast_bytes`
-- Prompts to update Hugo frontmatter
+Point Jive Encoder at your mixed audio and Hugo episode Markdown file. It reads metadata and cover art from frontmatter, encodes the episode, and offers to update `podcast_duration` and `podcast_bytes`:
 
 ```bash
-# Basic encoding (MP3 by default)
+# Default MP3 mono encode
 jive-encoder LMP67.flac episode/67.md
 
 # Encode as AAC for Apple-recommended distribution
 jive-encoder LMP67.flac episode/67.md --format aac
-
-# Override Hugo defaults
-jive-encoder LMP67.flac episode/67.md --artist "Ubuntu Podcast" --comment "https://ubuntupodcast.org"
 ```
 
 <!-- tailor:social-demo:start -->
@@ -105,139 +91,41 @@ jive-encoder LMP67.flac episode/67.md --artist "Ubuntu Podcast" --comment "https
 </p>
 <!-- tailor:social-demo:end -->
 
-### Standalone Mode (Universal Workflow)
+### Standalone mode
 
-For podcasts without Hugo, specify metadata via flags:
-
-- Required flags: `--title`, `--num`, and `--cover`
-- Optional metadata: `--artist`, `--album`, `--date`, `--comment`, `--format`
-- Smart filename generation: `{artist}-{num}.{ext}` or `episode-{num}.{ext}`
-- Album defaults to the artist value if not specified
+Without Hugo, pass `--title`, `--num`, and `--cover` directly:
 
 ```bash
-# Minimal (title, episode number, and cover art required)
 jive-encoder audio.flac \
   --title "Terminal Full of Sparkles" \
   --num 66 \
   --cover artwork.png
-
-# Encode as Opus (note: Opus is not accepted by Apple Podcasts)
-jive-encoder audio.flac \
-  --title "Terminal Full of Sparkles" \
-  --num 66 \
-  --cover artwork.png \
-  --format opus
-
-# Full metadata
-jive-encoder audio.flac \
-  --title "Terminal Full of Sparkles" \
-  --num 66 \
-  --artist "Linux Matters" \
-  --album "All Seasons" \
-  --date "2025-10" \
-  --comment "https://linuxmatters.sh/66" \
-  --cover artwork.png \
-  --format aac
 ```
 
-## CLI Reference
+Read [Usage](https://github.com/linuxmatters/jive-encoder/wiki/Usage) in the wiki for all CLI flags, `--stereo`, `--output-path`, and Hugo frontmatter rules.
 
-```
-Usage:
-  Hugo mode:
-    jive-encoder <audio-file> <episode-md> [flags]
-  Standalone mode:
-    jive-encoder <audio-file> --title TEXT --num NUMBER --cover PATH [flags]
+## Documentation
 
+Full guides and reference pages live in the [Jive Encoder wiki](https://github.com/linuxmatters/jive-encoder/wiki):
 
-Arguments:
-  [<audio-file>]  Path to audio file (WAV, FLAC)
-  [<episode-md>]  Path to episode markdown file (Hugo mode)
-
-
-Flags:
-  -h, --help     Show context-sensitive help.
-  --num          Episode number, must be a non-negative integer (required in standalone mode)
-  --title        Episode title (required in standalone mode)
-  --artist       Artist name (defaults to 'Linux Matters' in Hugo mode)
-  --album        Album name (defaults to artist value if omitted)
-  --date         Release date (YYYY-MM-DD format)
-  --comment      Comment URL (defaults to 'https://linuxmatters.sh' in Hugo mode)
-  --cover        Cover art path (required in standalone mode)
-  --output-path  Output file or directory path
-  --format       Output format: mp3, aac, or opus (default: mp3)
-  --stereo       Encode as stereo at 192kbps (default: mono at 112kbps)
-  --version      Show version information
-```
-
-### Output
-
-- Hugo mode: `LMP{num}.{ext}` (or `{artist}-{num}.{ext}` with `--artist` override)
-- Standalone mode: `{artist}-{num}.{ext}` (or `episode-{num}.{ext}` without `--artist`)
-
-Where `{ext}` is `.mp3`, `.m4a`, or `.opus` depending on `--format`.
-
-If `--output-path` names a file, its extension must match `--format`.
-
-### Encoding settings
-
-| Format | Mono | Stereo | Sample rate | Notes |
-| --- | --- | --- | --- | --- |
-| MP3 (default) | 112 kbps CBR | 192 kbps CBR | 44.1 kHz | LAME quality 3, 20.5 kHz lowpass |
-| AAC | 64 kbps CBR | 128 kbps CBR | 44.1 kHz | AAC-LC, `.m4a` (ipod muxer), no lowpass |
-| Opus | ~32 kbps VBR | ~48 kbps VBR | 48 kHz | libopus, `.opus`, no lowpass; 48 kHz is Opus's native rate |
-
-### Metadata tags
-
-Tags are written natively by the muxer for each format.
-
-**MP3: ID3v2.4**
-
-- `TIT2`: `{num}: {title}`
-- `TALB`: `{album}` (omitted if not provided)
-- `TRCK`: `{num}`
-- `TPE1`: `{artist}` (omitted if not provided)
-- `TDRC`: `{date}` (defaults to current YYYY-MM)
-- `COMM`: `{comment}` (omitted if not provided)
-- `APIC`: Cover art (PNG, front cover)
-
-**AAC: iTunes MP4 atoms**
-
-Same fields as MP3, written as MP4 atoms. Cover art embedded.
-
-**Opus: Vorbis comments**
-
-Same text fields as MP3. Cover art is not embedded in Opus files.
+- [Usage](https://github.com/linuxmatters/jive-encoder/wiki/Usage): CLI flags, Hugo frontmatter workflow, standalone mode, and output naming rules.
+- [Formats and metadata](https://github.com/linuxmatters/jive-encoder/wiki/Formats-and-Metadata): MP3, AAC, and Opus presets, cover art scaling, and container tag mappings.
+- [Development](https://github.com/linuxmatters/jive-encoder/wiki/Development): building from source, Cloudflare R2 integration tests, `ntrecord` demo recording, Tailor integration, and releases.
 
 ## Development
 
-Jive Encoder uses [ffmpeg-statigo](https://github.com/linuxmatters/ffmpeg-statigo) for FFmpeg static bindings.
+Building from source requires Go, Nix, and CGO support for [ffmpeg-statigo](https://github.com/linuxmatters/ffmpeg-statigo):
 
 ```bash
-# Setup or update ffmpeg-statigo submodule and library
-just setup
-
-# Build and test
-just build        # Build binary
-just test         # Run full vet and tests with console coverage
-just lint         # Check workflows, Go source, and vulnerabilities
-just lint correct # Tidy modules and format source, then check
-just test-encoder # Run the explicit audio-format integration check
+nix develop          # enter the development shell
+just setup           # initialise submodules and download static FFmpeg libraries
+just build           # build the versioned root binary
+just test            # run go vet and unit tests with coverage
+just integrationtest # fetch R2 fixtures and run end-to-end encode checks
+just lint            # run workflow, source, and vulnerability checks
 ```
 
-### Tailor integration
-
-Use `just build`, `just test`, and `just lint` for quality checks. `just build` first builds the managed `bin/` output, then runs `just/project/build.sh` for the versioned root `jive-encoder` binary. `just lint` is read-only. Use `just lint correct` explicitly to tidy modules and format source. The project lint script retains `ineffassign`. Full vet runs in `just test`. `just test-encoder` remains an explicit audio-format check and does not run through the managed commands.
-
-The Nix shell imports the managed packages and hooks with the same `pkgs`, with Go pinned to `go_1_26` and `CGO_ENABLED=1`. All existing packages remain. Pages and MCP declarations remain absent. The root release recipe retains unprefixed tags and the existing release workflow. `just setup` uses the equivalent managed consumer setup. Run it only explicitly: it changes Git configuration, submodules, archives, and the index.
-
-Review and add the managed files to Git before using the shell, because Git flakes omit untracked files. The `.envrc` retains manual reload and watches the managed Nix files. Review the environment changes before normal direnv approval and manual reload.
-
-## Why Jive Encoder?
-
-FFmpeg's CLI can encode podcast-ready audio with metadata, but getting the flags right for CBR encoding, mono downmix, format-native tags, embedded artwork, and lowpass filtering requires a long command line. Switch from MP3 to AAC and every option changes. Add Hugo frontmatter parsing on top and you end up maintaining a script.
-
-Jive Encoder wraps those steps into a single binary that speaks Hugo natively. Drop your WAV, point at your episode markdown, pick your format, and get distribution-ready output with duration and byte counts ready to paste back into your frontmatter.
+Read [Development](https://github.com/linuxmatters/jive-encoder/wiki/Development) in the wiki for Tailor integration, demo recording, and release steps, and [AGENTS.md](AGENTS.md) for the full source layout.
 
 ## Support and contributing
 
