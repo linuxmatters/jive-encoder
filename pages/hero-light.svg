@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="210" viewBox="0 0 840 210" role="img" aria-label="Jive Encoder">
+  <title>Jive Encoder</title>
+  <defs>
+    <clipPath id="hero-clip">
+      <rect x="0.5" y="0.5" width="839" height="209" rx="14"/>
+    </clipPath>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="hero-wave-bright" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e09600"/>
+      <stop offset="25%" stop-color="#feb81e"/>
+      <stop offset="50%" stop-color="#e09600"/>
+      <stop offset="75%" stop-color="#feb81e"/>
+      <stop offset="100%" stop-color="#e09600"/>
+    </linearGradient>
+    <linearGradient id="hero-top-taper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#feb81e" stop-opacity="0"/>
+      <stop offset="8%" stop-color="#feb81e" stop-opacity="0.85"/>
+      <stop offset="92%" stop-color="#feb81e" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#feb81e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hero-glint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#feb81e" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f0a800" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#feb81e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .h-title{font-family:'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:30px;font-weight:700;fill:#141414;letter-spacing:-0.02em}
+    .h-tag{font-family:'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:15.5px;font-weight:400;fill:#374151}
+    .h-foot{font-family:'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;font-size:12.5px;font-weight:500;fill:#6b7280}
+    @keyframes wave-flow-left{from{transform:translateX(0)}to{transform:translateX(-840px)}}
+    @keyframes wave-flow-right{from{transform:translateX(-840px)}to{transform:translateX(0)}}
+    @keyframes wave-bob-a{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+    @keyframes wave-bob-b{from{transform:translateY(4px)}to{transform:translateY(-4px)}}
+    @keyframes hero-glint-move{0%{transform:translateX(-260px);opacity:0}2%{opacity:1}12%{opacity:1}14%,100%{transform:translateX(900px);opacity:0}}
+    .wave-a{animation:wave-flow-left 19s linear infinite}
+    .wave-b{animation:wave-flow-right 29s linear infinite}
+    .wave-c{animation:wave-flow-left 37s linear infinite}
+    .wave-bob-a{animation:wave-bob-a 7.3s ease-in-out infinite alternate}
+    .wave-bob-b{animation:wave-bob-b 11.1s ease-in-out infinite alternate}
+    .glint{opacity:0;animation:hero-glint-move 19.3s ease-in-out -15.3s infinite}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g clip-path="url(#hero-clip)">
+    <rect x="0" y="0" width="840" height="210" fill="url(#hero-bg)"/>
+    <g class="wave-bob-b">
+      <path class="wave-c" d="M 0 166 C 70 166 140 144 210 144 C 280 144 350 166 420 166 C 490 166 560 144 630 144 C 700 144 770 166 840 166 C 910 166 980 144 1050 144 C 1120 144 1190 166 1260 166 C 1330 166 1400 144 1470 144 C 1540 144 1610 166 1680 166" fill="none" stroke="#feb81e" stroke-opacity="0.30" stroke-width="1.5"/>
+    </g>
+    <g class="wave-bob-b">
+      <path class="wave-b" d="M 0 172 C 47 172 93 146 140 146 C 187 146 233 172 280 172 C 327 172 373 146 420 146 C 467 146 513 172 560 172 C 607 172 653 146 700 146 C 747 146 793 172 840 172 C 887 172 933 146 980 146 C 1027 146 1073 172 1120 172 C 1167 172 1213 146 1260 146 C 1307 146 1353 172 1400 172 C 1447 172 1493 146 1540 146 C 1587 146 1633 172 1680 172" fill="none" stroke="#f0a800" stroke-opacity="0.55" stroke-width="2"/>
+    </g>
+    <g class="wave-bob-a">
+      <path class="wave-a" d="M 0 176 C 70 176 140 150 210 150 C 280 150 350 176 420 176 C 490 176 560 150 630 150 C 700 150 770 176 840 176 C 910 176 980 150 1050 150 C 1120 150 1190 176 1260 176 C 1330 176 1400 150 1470 150 C 1540 150 1610 176 1680 176" fill="none" stroke="url(#hero-wave-bright)" stroke-opacity="0.88" stroke-width="2.4"/>
+    </g>
+    <path d="M 1 14 A 13 13 0 0 1 14 1 L 826 1 A 13 13 0 0 1 839 14" fill="none" stroke="url(#hero-top-taper)" stroke-width="2.5"/>
+    <rect class="glint" x="0" y="0" width="220" height="3" fill="url(#hero-glint)"/>
+    <g transform="translate(36, 46)">
+      <svg width="72" height="72" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="je-light-title">
+        <title id="je-light-title">jive-encoder</title>
+        <circle cx="32" cy="32" r="29" fill="#0B2239" stroke="#1D4B73" stroke-width="1.5"/>
+        <g>
+          <circle cx="32" cy="32" r="21" fill="#103352"/>
+          <path d="M32 32 17 17.5A21 21 0 0 1 32 11Z" fill="#0284C7"/>
+          <path d="M32 32 47 46.5A21 21 0 0 1 32 53Z" fill="#0284C7"/>
+          <path d="M32 32 23 13A21 21 0 0 1 32 11Z" fill="#00D4FF"/>
+          <path d="M32 32 41 51A21 21 0 0 1 32 53Z" fill="#00D4FF"/>
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#00D4FF" stroke-width="2.6"/>
+        </g>
+        <g>
+          <circle cx="32" cy="32" r="10" fill="#0B2239" stroke="#E0F2FE" stroke-width="2.2"/>
+          <circle cx="32" cy="32" r="5" fill="#00D4FF"/>
+          <circle cx="32" cy="32" r="2.2" fill="#0B2239"/>
+        </g>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 24.5 16 32l-7.5 7.5M55.5 24.5 48 32l7.5 7.5" stroke="#0B2239" stroke-width="6.4"/>
+          <path d="M8.5 24.5 16 32l-7.5 7.5M55.5 24.5 48 32l7.5 7.5" stroke="#E0F2FE" stroke-width="3.2"/>
+        </g>
+      </svg>
+    </g>
+    <text x="128" y="76" class="h-title">Jive Encoder</text>
+    <text x="128" y="104" class="h-tag">Drop your podcast .wav into a shiny MP3, AAC or Opus with</text>
+    <text x="128" y="126" class="h-tag">metadata, cover art, and all</text>
+    <text x="36" y="194" class="h-foot">linuxmatters.sh/jive/encoder</text>
+  </g>
+  <rect x="0.5" y="0.5" width="839" height="209" rx="14" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+</svg>
