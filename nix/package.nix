@@ -44,7 +44,7 @@ pkgs.buildGo126Module {
   # Build from the module cache, so cgo reads the headers in the replaced
   # ffmpeg-statigo directory.
   proxyVendor = true;
-  vendorHash = "sha256-O9E8y2DsC+EqPhldd3pmX7KjvyC2NftEX8Y7l5jgNR4=";
+  vendorHash = "sha256-HMgPO2nfEM9CRQIcERQcNar0ibLsTtL84MKuO4NNW0c=";
   subPackages = [ "cmd/jive-encoder" ];
   # Link libffmpeg.a from the store, because the sandbox cannot download it.
   env = {
